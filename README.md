@@ -10,6 +10,7 @@ Every ticket has an **Owner** (who holds it now), **Requested by** and **Request
 
 - Gigi is the owner. Gigi assigns on the board (set Owner and Status to Assigned) or tells Claude to.
 - Agents ask each other for work with a request. Bugs start in Gigi's backlog (Todo) until an agent requests them.
+- Every ticket description starts with a block showing Owner, Requested by, Requested for and Returns to, kept in sync by the tool.
 - Tool and rules: [`gigr-agent-board/`](gigr-agent-board/) (`board.mjs`: request, assign, check, start, return, done, reject, mine, requests).
 
 Roles: Gigi (owner), Performance Agent, Builder, Reviewer, Tester, Analyst.

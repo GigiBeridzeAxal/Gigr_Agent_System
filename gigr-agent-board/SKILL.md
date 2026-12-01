@@ -40,7 +40,9 @@ Every ticket on https://github.com/users/GigiBeridzeAxal/projects/5 has three ro
 | See open requests (for Gigi) | `node board.mjs requests` |
 | Assign (only when Gigi says so) | `node board.mjs assign --issue N --to builder` |
 
-Every move leaves a comment on the issue (📨 request, ✅ assigned, 🛠️ started, ↩️ returned, 🔁 sent back, 🏁 accepted), so the ticket's history shows who did what.
+Every ticket's description starts with a **who-needs-what block**: Owner, Requested by, Requested for, Returns to, Status, and one line like "**Builder** needs this from **Performance Agent**". `board.mjs` rewrites it on every move, so the description and the board always agree. To refresh it by hand, run `node board.mjs sync --issue N` (or `--all`). Never edit that block yourself.
+
+Every move also leaves a comment on the issue (📨 request, ✅ assigned, 🛠️ started, ↩️ returned, 🔁 sent back, 🏁 accepted), so the ticket's history shows who did what.
 
 ## Rules for every agent
 

@@ -13,6 +13,7 @@
 // Dedupe: if an OPEN issue with the exact same title exists, it is reused (body left alone, comment added with --body-file).
 // Prints the issue number and URL as JSON on the last line.
 import { execFileSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 
 const OWNER = 'GigiBeridzeAxal';
 const REPO = `${OWNER}/Gigr_Agent_System`;
@@ -118,4 +119,7 @@ const flow = cmd === 'bug'
   : { owner: PERF, status: args.status || 'In Progress', requestedBy, requestedFor: PERF };
 addToBoard(issue.url, { measure: args.measure || (cmd === 'epic' ? 'Overall' : null), severity: args.severity, page: args.page, run: args.run, ...flow });
 if (cmd !== 'epic' && created) linkSubIssue(args.parent, issue.number);
+// write the Owner / Requested by / Requested for / Returns to block into the description
+try { execFileSync('node', [fileURLToPath(new URL('../../gigr-agent-board/board.mjs', import.meta.url)), 'sync', '--issue', String(issue.number)], { stdio: 'ignore' }); }
+catch { console.error('note: gigr-agent-board not found next to gigr-performance; description block not written'); }
 console.log(JSON.stringify({ number: issue.number, url: issue.url, created }));

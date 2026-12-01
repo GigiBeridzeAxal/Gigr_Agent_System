@@ -17,6 +17,7 @@
 //   node board.mjs mine    --as performance          (what this role holds now)
 //   node board.mjs requests                          (open requests waiting for Gigi)
 //   node board.mjs show    --issue 14
+//   node board.mjs sync    --issue 14 | --all     (rewrite the Owner / Requested / Returns-to block in the description)
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { resolve } from 'node:path';
@@ -90,6 +91,40 @@ const labels = (n, add = [], remove = []) => {
 };
 const WORKING = ['Assigned', 'In Progress'];
 
+// Keeps a "who needs what" block at the top of the issue description in step with the board fields.
+const START = '<!-- gigr-board:start -->', END = '<!-- gigr-board:end -->';
+export function syncBody(number) {
+  const it = item(number);
+  const v = it.values;
+  const owner = v.Owner || ROLES.gigi;
+  const by = v['Requested by'] || null;
+  const forR = v['Requested for'] || null;
+  const returnsTo = by || ROLES.gigi;   // finished work always goes back to whoever asked
+  const need = by && forR
+    ? `**${by}** needs this from **${forR}**.`
+    : `Not requested yet. An agent can request it from Gigi's backlog.`;
+  const now = {
+    Requested: `Waiting for **Gigi** to assign it.`,
+    Todo: ``,
+    Assigned: `Assigned to **${owner}**, not started yet. Only ${owner} may work on it.`,
+    'In Progress': `**${owner}** is working on it. Only ${owner} may work on it.`,
+    Returned: `Finished and returned to **${owner}** to check: accept (done) or send back (reject).`,
+    Done: `Accepted. Closed.`,
+  }[v.Status] || '';
+  const block = [START,
+    '| Owner | Requested by | Requested for | Returns to | Status |',
+    '|---|---|---|---|---|',
+    `| **${owner}** | ${by ?? '-'} | ${forR ?? '-'} | ${v.Status === 'Done' ? '-' : returnsTo} | ${v.Status ?? '-'} |`,
+    '',
+    `${need} ${now}`.trim(),
+    END].join('\n');
+  const body = ghJson('issue', 'view', String(number), '-R', REPO, '--json', 'body').body || '';
+  const re = new RegExp(`${START}[\s\S]*?${END}\n*`);
+  const next = re.test(body) ? body.replace(re, block + '\n\n') : `${block}\n\n${body}`;
+  if (next !== body) execFileSync('gh', ['issue', 'edit', String(number), '-R', REPO, '--body-file', '-'], { input: next, encoding: 'utf8' });
+  return { number: Number(number), owner, requestedBy: by, requestedFor: forR, returnsTo, status: v.Status };
+}
+
 function main(argv) {
   const [cmd, ...rest] = argv;
   const args = Object.fromEntries(rest.reduce((a, v, i, all) => {
@@ -99,7 +134,7 @@ function main(argv) {
   const as = args.as ? role(args.as) : null;
   const note = args.note && args.note !== true ? `\n\n> ${args.note}` : '';
   const need = (...k) => { for (const x of k) if (!args[x]) throw new Error(`--${x} is required for ${cmd}`); };
-  const out = (o) => console.log(JSON.stringify(o));
+  const out = (o) => { if (['request', 'assign', 'start', 'return', 'done', 'reject', 'set'].includes(cmd) && o.number) syncBody(o.number); console.log(JSON.stringify(o)); };
 
   switch (cmd) {
     case 'request': {
@@ -195,6 +230,13 @@ function main(argv) {
       rows.sort((a, b) => a.number - b.number).forEach((r) => console.log(`#${r.number}\t${r.status ?? '-'}\towner: ${r.owner ?? '-'}\tby: ${r.requestedBy ?? '-'}\tfor: ${r.requestedFor ?? '-'}\t${r.title}`));
       return;
     }
+    case 'sync': {   // rewrite the who-needs-what block: --issue N, or --all for every board ticket
+      const nums = args.all
+        ? ghJson('project', 'item-list', PROJECT, '--owner', OWNER, '--format', 'json', '--limit', '500').items.map((i) => i.content?.number).filter(Boolean)
+        : [args.issue];
+      for (const n of nums) console.log(JSON.stringify(syncBody(n)));
+      return;
+    }
     case 'show': {
       need('issue');
       return out(item(args.issue));
@@ -207,7 +249,7 @@ function main(argv) {
       return out({ number: it.number, set: vals });
     }
     default:
-      console.error('commands: request, assign, check, start, return, done, reject, mine, requests, list, show, set');
+      console.error('commands: request, assign, check, start, return, done, reject, mine, requests, list, show, set, sync');
       process.exitCode = 2;
   }
 }
