@@ -9,7 +9,7 @@ Every ticket on https://github.com/users/GigiBeridzeAxal/projects/5 has three ro
 
 | Field | Meaning |
 |---|---|
-| **Owner** | Who holds the ticket right now. Gigi (owner), Performance Agent, Builder, Reviewer, Tester or Analyst |
+| **Owner** | Who holds the ticket right now. Gigi (owner), Performance Agent, Builder, Reviewer, Designer, Tester or Analyst |
 | **Requested by** | Who asked for the work. The ticket goes back to them when it's finished |
 | **Requested for** | Which agent the work was asked of. It goes back to them if the requester rejects the result |
 | **Status** | Requested → Assigned → In Progress → Returned → Done (Todo is backlog held by Gigi) |
@@ -25,7 +25,7 @@ Every ticket on https://github.com/users/GigiBeridzeAxal/projects/5 has three ro
 
 ## The tool
 
-`board.mjs` (next to this file; master copy in the repo under `gigr-agent-board/`). Pass your own role with `--as`: `performance`, `builder`, `reviewer`, `tester`, `analyst` (Gigi is `gigi`).
+`board.mjs` (next to this file; master copy in the repo under `gigr-agent-board/`). Pass your own role with `--as`: `performance`, `builder` (or `implementer`), `reviewer`, `designer`, `tester`, `analyst` (Gigi is `gigi`).
 
 | You want to | Command |
 |---|---|
@@ -61,7 +61,8 @@ Every move also leaves a comment on the issue (📨 request, ✅ assigned, 🛠�
 |---|---|
 | Gigi (owner) | Decides and assigns. Holds the backlog (Todo) and every open request |
 | Performance Agent | Measures speed, CPU, DB and load with the `gigr-performance` skill, and files perf bugs |
-| Builder | Changes code to fix or build things (gigr-core) |
+| Builder (Implementer) | Changes code to fix or build things (gigr-core); `--as implementer` works too |
+| Designer | UI/UX designs, specs and mockups; sends build tasks to the Implementer |
 | Reviewer | Reviews PRs and changes (`gigr-core-pr-review`, `review-criteria`) |
 | Tester | Functional and security testing (`gigr-qa-bots`, `browser-scenario-testers`) |
 | Analyst | Research, reports and data questions |

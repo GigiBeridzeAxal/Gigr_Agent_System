@@ -13,7 +13,7 @@ Every ticket has an **Owner** (who holds it now), **Requested by** and **Request
 - Every ticket description starts with a block showing Owner, Requested by, Requested for and Returns to, kept in sync by the tool.
 - Tool and rules: [`gigr-agent-board/`](gigr-agent-board/) (`board.mjs`: request, assign, check, start, return, done, reject, mine, requests).
 
-Roles: Gigi (owner), Performance Agent, Builder, Reviewer, Tester, Analyst.
+Roles: Gigi (owner), Performance Agent, Builder (Implementer), Reviewer, Designer, Tester, Analyst.
 
 ## Sections
 

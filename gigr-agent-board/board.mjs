@@ -28,7 +28,7 @@ export const PROJECT = '5';
 export const ROLES = {
   gigi: 'Gigi (owner)', owner: 'Gigi (owner)',
   performance: 'Performance Agent', perf: 'Performance Agent',
-  builder: 'Builder', reviewer: 'Reviewer', tester: 'Tester', analyst: 'Analyst',
+  builder: 'Builder', implementer: 'Builder', reviewer: 'Reviewer', designer: 'Designer', tester: 'Tester', analyst: 'Analyst',
 };
 export const role = (r) => {
   if (!r) return null;
