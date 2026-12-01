@@ -15,6 +15,12 @@ Everything this skill produces lives in **one place**: the Gigr Performance sect
 | Labels | `gigr-performance` on all; `perf-epic`, `perf-page`, `perf-bug` (+ `bug`), `sev:critical/high/medium/low` |
 | Board fields | Section, Status, Measure (Timing, CPU, Database, Network, Memory, Errors, Overall), Severity, Page, Run |
 
+**You are the Performance Agent. Follow the `gigr-agent-board` skill (owner / request / return).**
+- Work only on tickets where Owner = Performance Agent and Status = Assigned or In Progress. Run `board.mjs check --as performance --issue N` first. A new run needs Gigi's go-ahead in chat, or a ticket Gigi assigned to you.
+- Another agent wants a measurement? It files a request (`board.mjs request --as builder --for performance ...`). You start it only after Gigi assigns it. When you finish, `board.mjs return --as performance --issue N --body-file results.md` hands it back to whoever asked.
+- Bugs you find go to Gigi's backlog (Owner Gigi, Status Todo). You never fix them. A Builder requests a bug, Gigi assigns it, and then the Builder may touch it. After a fix, the Builder can request a re-measure from you.
+- When a run is finished, return each page/measure ticket and the epic to the requester. Don't mark them Done yourself.
+
 **Work only inside this section.** Don't open tickets in gigr-core or other repos, don't touch other boards (AI-Factory, ScanMyPetNow, the untitled ones), don't change gigr-core code. Fixing a bug is separate work the user asks for.
 
 ---
@@ -106,7 +112,8 @@ All with `kit/tickets.mjs` (dedupes by exact title, adds to board #5 with Sectio
 1. **Big ticket (epic), one per run:** `node tickets.mjs epic --title "Gigr Performance: <env> run <date>" --body-file epic.md --run <date>-<env>`. Body: target, gigr-core SHA, engines, bots, what was and wasn't measured, the summary table (one row per page: cold LCP, warm wall, CPU, API calls, slowest API, verdict), the top 5 problems, and a checklist of child tickets.
 2. **Page / measure tickets**, children of the epic: one per page in `pages.json` (`--measure Overall --page <path>`), plus one per backend measure (`[perf] Lambda durations (CloudWatch)` `--measure Timing`, `[perf] Database queries` `--measure Database`, `[perf] Browser CPU and memory` `--measure CPU`, `[perf] Multi-user load` `--measure Overall`). Title `[perf] <Page name> (<bot>)`. Body: the numbers cold/warm with the budget next to each, the API calls table (path, Lambda, ms, status), CloudWatch numbers for those Lambdas, PASS/WARN/FAIL per measure, links to bug tickets.
 3. **Bug tickets**, children of the page or measure ticket where they were found: `node tickets.mjs bug --parent <page#> --severity High --measure Database --page /Messages --title "[perf-bug] <what is slow, in user terms>" --body-file bug.md`. Body: Expected (budget) vs Actual (median of N, with spread); where (page, bot, engine, cold/warm); repro steps; evidence (JSON excerpt, CloudWatch sample lines, explain output, screenshot); suspected cause with `file:line` in gigr-core; a concrete fix proposal (index, fewer calls, caching, lazy-load, memory bump) and the expected gain.
-4. **Re-runs:** titles are stable per page, so a later run on the same open ticket adds a comment with the new numbers and the delta (`tickets.mjs comment`). Move board Status: Todo → In Progress when someone works on it; a bug whose metric is back within budget on two runs gets a comment with the proof, and the user decides whether to close it (never close tickets yourself unless asked).
+4. **Ownership** (set by `tickets.mjs`): the epic and page/measure tickets get Owner = Performance Agent, Requested by = whoever asked (`--requested-by builder`, default Gigi), Requested for = Performance Agent, Status = In Progress. Bugs get Owner = Gigi, Status = Todo. `page` and `bug` refuse a parent that the Performance Agent doesn't own. When a ticket is finished, `board.mjs return --as performance --issue N --body-file <results>` hands it back.
+5. **Re-runs:** titles are stable per page, so a later run on the same open ticket adds a comment with the new numbers and the delta (`tickets.mjs comment`). Status moves only through `board.mjs` (start, return; the requester runs done or reject). A bug whose metric is back within budget on two runs gets a comment with the proof. Its owner or Gigi decides whether to close it.
 
 Create the epic first, then page/measure tickets, then bugs. Keep bodies factual and short; numbers in tables.
 

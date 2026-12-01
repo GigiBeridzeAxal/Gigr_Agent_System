@@ -2,6 +2,18 @@
 
 Agent skills and tracking for Gigr. Work is tracked on the [Gigr Agent System board](https://github.com/users/GigiBeridzeAxal/projects/5).
 
+## How work moves: owner / request / return
+
+Every ticket has an **Owner** (who holds it now), **Requested by** and **Requested for**. Only the Owner works on a ticket, and only while it's Assigned or In Progress.
+
+`Requested` → Gigi assigns → `Assigned` → `In Progress` → `Returned` (back to the requester) → `Done`. The requester can reject a Returned ticket, which sends it back to the worker.
+
+- Gigi is the owner. Gigi assigns on the board (set Owner and Status to Assigned) or tells Claude to.
+- Agents ask each other for work with a request. Bugs start in Gigi's backlog (Todo) until an agent requests them.
+- Tool and rules: [`gigr-agent-board/`](gigr-agent-board/) (`board.mjs`: request, assign, check, start, return, done, reject, mine, requests).
+
+Roles: Gigi (owner), Performance Agent, Builder, Reviewer, Tester, Analyst.
+
 ## Sections
 
 | Section | Folder | Board filter | Tickets |
@@ -17,4 +29,4 @@ Each run files tickets here:
 - one ticket per page or measure (`perf-page`)
 - one ticket per bug (`perf-bug`, `sev:*`)
 
-To install the skill locally, copy `gigr-performance/` to `~/.claude/skills/gigr-performance/`.
+To install the skills locally, copy `gigr-performance/` and `gigr-agent-board/` to `~/.claude/skills/`. They must sit side by side.

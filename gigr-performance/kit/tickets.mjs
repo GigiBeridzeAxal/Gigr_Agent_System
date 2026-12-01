@@ -6,6 +6,9 @@
 //   node tickets.mjs page --parent <epic#> --title "[perf] Messages (artist)" --body-file page.md --page /Messages --measure Overall --run ...
 //   node tickets.mjs bug  --parent <page#> --title "[perf-bug] ..." --body-file bug.md --severity High --measure Database --page /Messages --run ...
 //   node tickets.mjs comment --issue <#> --body-file update.md      (re-measure results on an existing ticket)
+//   epic/page: Owner = Performance Agent, Requested by = --requested-by (default gigi), Status In Progress (or --status).
+//   bug: Owner = Gigi, Status Todo (backlog a Builder can request). page/bug refuse a parent the Performance Agent doesn't own.
+//   When the work is finished, hand tickets back with gigr-agent-board: board.mjs return --as performance --issue <#>.
 //
 // Dedupe: if an OPEN issue with the exact same title exists, it is reused (body left alone, comment added with --body-file).
 // Prints the issue number and URL as JSON on the last line.
@@ -58,6 +61,21 @@ function addToBoard(url, meta) {
   setField(projectId, item.id, by.Severity, meta.severity);
   setField(projectId, item.id, by.Page, meta.page);
   setField(projectId, item.id, by.Run, meta.run);
+  // Owner / request / return workflow (see the gigr-agent-board skill)
+  setField(projectId, item.id, by.Owner, meta.owner);
+  setField(projectId, item.id, by['Requested by'], meta.requestedBy);
+  setField(projectId, item.id, by['Requested for'], meta.requestedFor);
+}
+
+const ROLE = { gigi: 'Gigi (owner)', owner: 'Gigi (owner)', performance: 'Performance Agent', builder: 'Builder', reviewer: 'Reviewer', tester: 'Tester', analyst: 'Analyst' };
+const PERF = 'Performance Agent';
+
+// The Performance Agent may only file under a parent it owns and is working on.
+function ownsParent(n) {
+  const q = `query{repository(owner:"${OWNER}",name:"Gigr_Agent_System"){issue(number:${n}){projectItems(first:10){nodes{project{number} fieldValues(first:30){nodes{... on ProjectV2ItemFieldSingleSelectValue{name field{... on ProjectV2FieldCommon{name}}}}}}}}}}`;
+  const node = ghJson('api', 'graphql', '-f', `query=${q}`).data.repository.issue?.projectItems.nodes.find((x) => String(x.project.number) === PROJECT);
+  const v = Object.fromEntries((node?.fieldValues.nodes || []).filter((x) => x.field).map((x) => [x.field.name, x.name]));
+  return v.Owner === PERF && ['Assigned', 'In Progress'].includes(v.Status);
 }
 
 function linkSubIssue(parent, childNumber) {
@@ -80,6 +98,8 @@ if (cmd === 'comment') {
 if (!LABELS[cmd]) { console.error('usage: tickets.mjs epic|page|bug|comment ...'); process.exit(2); }
 if (!args.title || !args['body-file']) { console.error('--title and --body-file are required'); process.exit(2); }
 if (cmd !== 'epic' && !args.parent) { console.error('--parent <issue#> is required for page and bug'); process.exit(2); }
+if (cmd !== 'epic' && !ownsParent(args.parent)) { console.error(`#${args.parent} is not owned by the Performance Agent (Assigned/In Progress). Request it with gigr-agent-board first.`); process.exit(3); }
+const requestedBy = ROLE[String(args['requested-by'] || 'gigi').toLowerCase()] || args['requested-by'];
 
 const labels = [...LABELS[cmd], ...(args.severity ? [`sev:${String(args.severity).toLowerCase()}`] : [])];
 let issue = findOpen(args.title);
@@ -92,6 +112,10 @@ if (issue) {
   issue = { number: Number(url.split('/').pop()), url };
   created = true;
 }
-addToBoard(issue.url, { measure: args.measure || (cmd === 'epic' ? 'Overall' : null), severity: args.severity, page: args.page, run: args.run, status: args.status });
+// epic/page = the Performance Agent's own assigned work; bug = a finding for Gigi's backlog that a Builder can request
+const flow = cmd === 'bug'
+  ? { owner: ROLE.gigi, status: 'Todo', requestedBy: null, requestedFor: null }
+  : { owner: PERF, status: args.status || 'In Progress', requestedBy, requestedFor: PERF };
+addToBoard(issue.url, { measure: args.measure || (cmd === 'epic' ? 'Overall' : null), severity: args.severity, page: args.page, run: args.run, ...flow });
 if (cmd !== 'epic' && created) linkSubIssue(args.parent, issue.number);
 console.log(JSON.stringify({ number: issue.number, url: issue.url, created }));
