@@ -1,0 +1,35 @@
+[
+  { "name": "Home (logged out)", "path": "/", "bot": null },
+  { "name": "Sign in", "path": "/sign-in", "bot": null },
+  { "name": "Sign up", "path": "/sign-up", "bot": null },
+  { "name": "Pricing", "path": "/pricing", "bot": null },
+  { "name": "Search artists (logged out)", "path": "/artists", "bot": null },
+  { "name": "Artist page public", "path": "/artist/id/742b0f73-efed-41e9-bfdb-7cb39ada1355", "bot": null },
+  { "name": "Venue page public", "path": "/venue/id/83cd2b44-921c-42d1-a683-35c3c01fa381", "bot": null },
+  { "name": "Afterlive marketplace", "path": "/afterlive", "bot": null },
+
+  { "name": "Home (fan)", "path": "/home", "bot": "fan" },
+  { "name": "Search", "path": "/search", "bot": "fan" },
+  { "name": "Search venues", "path": "/venues", "bot": "fan" },
+  { "name": "Venue page (fan)", "path": "/venue/id/83cd2b44-921c-42d1-a683-35c3c01fa381", "bot": "fan" },
+  { "name": "Booking calendar on venue", "path": "/venue/id/83cd2b44-921c-42d1-a683-35c3c01fa381/book", "bot": "artist" },
+  { "name": "Messages", "path": "/Messages", "bot": "artist" },
+  { "name": "Notifications", "path": "/notifications", "bot": "artist" },
+  { "name": "Negotiations", "path": "/negotiations", "bot": "artist" },
+  { "name": "Calendar", "path": "/calendar", "bot": "artist" },
+  { "name": "My pages", "path": "/my-pages", "bot": "artist" },
+  { "name": "Manage artist page", "path": "/artist/id/742b0f73-efed-41e9-bfdb-7cb39ada1355/manage", "bot": "artist" },
+  { "name": "Favourites", "path": "/favourites", "bot": "fan" },
+  { "name": "Settings", "path": "/settings", "bot": "fan" },
+  { "name": "Afterlive manage", "path": "/afterlive/manage", "bot": "fan" },
+  { "name": "Afterlive offers", "path": "/afterlive/offers", "bot": "fan" },
+  { "name": "Referral", "path": "/referral", "bot": "fan" },
+
+  { "name": "Manage venue page", "path": "/venue/id/83cd2b44-921c-42d1-a683-35c3c01fa381/manage", "bot": "venueowner" },
+  { "name": "Subscription dashboard", "path": "/subscribe/dashboard", "bot": "venueowner" },
+  { "name": "Venue member messages", "path": "/Messages", "bot": "venuemember" },
+
+  { "name": "Backstage overview", "path": "/backstage", "bot": "admin" },
+  { "name": "Backstage hubpages", "path": "/backstage/Hubpages", "bot": "admin" },
+  { "name": "Backstage users", "path": "/backstage/Users", "bot": "admin" }
+]
